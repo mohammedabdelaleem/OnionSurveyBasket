@@ -1,14 +1,14 @@
-﻿using SurveyBasket.API.Contracts.Roles;
+﻿using Shared.Contracts.Roles;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
 public class RoleService(
 	RoleManager<ApplicationRole> roleManager,
-	AppDbContext context
+	IUnitOfWork unitOfWork
 	) : IRoleService
 {
 	private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
 	public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool includeDisabled = false, CancellationToken cancellationToken = default) =>
 		await _roleManager.Roles
@@ -72,8 +72,8 @@ public class RoleService(
 					RoleId = role.Id
 				});
 
-			await _context.AddRangeAsync(permissions, cancellationToken);
-			await _context.SaveChangesAsync(cancellationToken);
+			await _unitOfWork.GetRepository<IdentityRoleClaim<string>>().AddRangeAsync(permissions, cancellationToken);
+			await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 			var roleDetails = new RoleDetailsResponse(
 				Id: role.Id,
@@ -114,7 +114,7 @@ public class RoleService(
 
 		if (result.Succeeded)
 		{
-			var currentPermissionsAtDb = await _context.RoleClaims
+			var currentPermissionsAtDb = await _unitOfWork.GetRepository<IdentityRoleClaim<string>>().Query()
 				.Where(rc => rc.RoleId == role.Id && rc.ClaimType == Permissions.Type)
 				.Select(re => re.ClaimValue)
 				.ToListAsync(cancellationToken);
@@ -130,13 +130,13 @@ public class RoleService(
 
 			var removedPermissions = currentPermissionsAtDb.Except(request.Permissions);
 
-			await _context.RoleClaims.
+			await _unitOfWork.GetRepository<IdentityRoleClaim<string>>().Query().
 				Where(rc => rc.RoleId == role.Id && removedPermissions.Contains(rc.ClaimValue))
 				.ExecuteDeleteAsync(cancellationToken);
 
 
-			await _context.AddRangeAsync(newPermissions, cancellationToken);  // Permissions has role id , don't wory . add your records 
-			await _context.SaveChangesAsync(cancellationToken);
+			await _unitOfWork.GetRepository<IdentityRoleClaim<string>>().AddRangeAsync(newPermissions, cancellationToken);  // Permissions has role id , don't wory . add your records 
+			await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 
 			return Result.Success();

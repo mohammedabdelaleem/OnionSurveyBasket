@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UserManager, SignInManager, IEmailSender, IHttpContextAccessor, StatusCodes, HybridCache -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hangfire.Core" Version="1.8.25" />
+    <PackageReference Include="MailKit" Version="5.1.0" />
+    <PackageReference Include="Mapster" Version="10.0.14" />
+    <!-- async LINQ operators (AnyAsync, ToListAsync, Include, ExecuteDeleteAsync) over IGenericRepository.Query() -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
+    <PackageReference Include="System.Linq.Dynamic.Core" Version="1.8.1" />
+    <!-- same pins the API project already resolves; without them Hangfire.Core/MailKit pull vulnerable transitive versions -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DomainLayer\DomainLayer.csproj" />
+    <ProjectReference Include="..\ServiceAbstractionLayer\ServiceAbstractionLayer.csproj" />
+  </ItemGroup>
+
+</Project>

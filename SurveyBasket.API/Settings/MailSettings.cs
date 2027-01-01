@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace SurveyBasket.API.Settings;
+namespace ServiceLayer.Settings;
 
 
 public class MailSettings

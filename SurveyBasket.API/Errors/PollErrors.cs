@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Errors;
+﻿namespace ServiceLayer.Errors;
 
 
 public record PollErrors

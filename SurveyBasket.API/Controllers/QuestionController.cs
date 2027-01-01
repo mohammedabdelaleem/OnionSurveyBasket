@@ -1,8 +1,8 @@
 ﻿using Asp.Versioning;
-using SurveyBasket.API.Contracts.Common;
-using SurveyBasket.API.Contracts.Questions;
+using Shared.Contracts.Common;
+using Shared.Contracts.Questions;
 
-namespace SurveyBasket.API.Controllers;
+namespace PresentationLayer.Controllers;
 [Route("api/polls/{pollId}/[controller]")]
 [ApiController]
 [ApiVersion(1, Deprecated = true)]

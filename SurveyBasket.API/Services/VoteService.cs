@@ -1,10 +1,10 @@
-﻿using SurveyBasket.API.Contracts.Votes;
+﻿using Shared.Contracts.Votes;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
-public class VoteService(AppDbContext context, ILogger<VoteService> logger) : IVoteService
+public class VoteService(IUnitOfWork unitOfWork, ILogger<VoteService> logger) : IVoteService
 {
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 	private readonly ILogger<VoteService> _logger = logger;
 
 	public async Task<Result> AddVoteAsync(int pollId, string userId, VoteRequest request, CancellationToken cancellationToken = default)
@@ -13,7 +13,7 @@ public class VoteService(AppDbContext context, ILogger<VoteService> logger) : IV
 		try
 		{
 
-			var pollIsExists = await _context.Polls.AnyAsync(p => p.Id == pollId &&
+			var pollIsExists = await _unitOfWork.GetRepository<Poll>().Query().AnyAsync(p => p.Id == pollId &&
 			p.IsPublished &&
 			DateOnly.FromDateTime(DateTime.UtcNow) >= p.StartsAt &&
 			DateOnly.FromDateTime(DateTime.UtcNow) <= p.EndsAt,
@@ -23,17 +23,17 @@ public class VoteService(AppDbContext context, ILogger<VoteService> logger) : IV
 				return Result.Failure(PollErrors.PollNotFound);
 
 
-			var userIsExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
+			var userIsExists = await _unitOfWork.GetRepository<ApplicationUser>().Query().AnyAsync(u => u.Id == userId, cancellationToken);
 			if (!userIsExists)
 				return Result.Failure(UserErrors.UserNotFound);
 
 			// before adding new vote to db , are there any votes at db with the same userId and PollId
-			var isVoted = await _context.Votes.AnyAsync(v => v.PollId == pollId && v.UserId == userId, cancellationToken);
+			var isVoted = await _unitOfWork.GetRepository<Vote>().Query().AnyAsync(v => v.PollId == pollId && v.UserId == userId, cancellationToken);
 			if (isVoted)
 				return Result.Failure(VoteErrors.DuplicateVote);
 
 
-			var availableQuestionsIds = await _context.Questions
+			var availableQuestionsIds = await _unitOfWork.GetRepository<Question>().Query()
 				.Where(q => q.PollId == pollId && q.IsActive)
 				.Select(q => q.Id)
 				.ToListAsync(cancellationToken);
@@ -53,8 +53,8 @@ public class VoteService(AppDbContext context, ILogger<VoteService> logger) : IV
 				VoteAnswers = request.Answers.Adapt<ICollection<VoteAnswer>>(),
 			};
 
-			await _context.AddAsync(newVote, cancellationToken);
-			await _context.SaveChangesAsync(cancellationToken);
+			await _unitOfWork.GetRepository<Vote>().AddAsync(newVote, cancellationToken);
+			await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 			return Result.Success();
 

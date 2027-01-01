@@ -4,13 +4,16 @@ using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity.UI.Services;
+
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
-using SurveyBasket.API.Authentication;
+using PersistanceLayer;
+using PresentationLayer;
+using ServiceLayer;
+using ServiceLayer.Authentication;
 using SurveyBasket.API.Health;
 using SurveyBasket.API.OpenApiTransformers;
-using SurveyBasket.API.Settings;
+using Shared.Contracts.Common;
 using System.Text;
 using System.Threading.RateLimiting;
 
@@ -26,7 +29,8 @@ public static class DependencyInjection
 
 
 		// Add services to the container.
-		services.AddControllers().AddNewtonsoftJson();
+		// Presentation layer: controllers (+ their assembly as application part), exception handler, permission authorization
+		services.AddPresentationServices().AddNewtonsoftJson();
 
 		services.AddHybridCache();
 
@@ -46,38 +50,20 @@ public static class DependencyInjection
 		.AllowAnyHeader()
 		.WithOrigins(configuration.GetSection("AllowedOrigins").Get<string[]>()!)));
 
+		// Persistence layer: AppDbContext, Identity EF stores, IUnitOfWork -> UnitOfWork
+		services.AddPersistenceServices(configuration);
+
 		services.AddAuthConfig(configuration);
 
+		// Service layer: I*Service -> *Service, JWT provider, email sender, Mapster mappings, options
+		services.AddApplicationServices();
 
-		services
-			.AddMappsterrConfig()
-			.AddFluentValidationConfig()
-			.AddDataBaseConfig(configuration);
-
-
-		services.AddScoped<IPollService, PollService>();
-		services.AddScoped<IAuthService, AuthService>();
-		services.AddScoped<IQuestionService, QuestionService>();
-		services.AddScoped<IVoteService, VoteService>();
-		services.AddTransient<IEmailSender, EmailService>();
-		services.AddScoped<IResultService, ResultService>();
-		services.AddScoped<INotificationService, NotificationService>();
-		services.AddScoped<IUserService, UserService>();
-		services.AddScoped<IRoleService, RoleService>();
-
-		services.AddExceptionHandler<GlobalExceptionHandler>();
-		services.AddProblemDetails();
+		services.AddFluentValidationConfig();
 
 		services.AddBackgroundJobsConfig(configuration);
 
 
 		services.AddHttpContextAccessor();
-
-
-		services.AddOptions<MailSettings>()
-			.BindConfiguration(nameof(MailSettings))
-			.ValidateDataAnnotations()
-			.ValidateOnStart();
 
 		services.AddHealthChecks()
 			.AddSqlServer(name: "Database", connectionString: constr)
@@ -163,37 +149,15 @@ public static class DependencyInjection
 
 	//}
 
-	private static IServiceCollection AddMappsterrConfig(this IServiceCollection services)
-	{
-		var mappingConfigurations = TypeAdapterConfig.GlobalSettings;
-		mappingConfigurations.Scan(Assembly.GetExecutingAssembly());
-
-		services.AddSingleton<IMapper>(new Mapper(mappingConfigurations));
-
-		return services;
-	}
+	// Mapster registration moved to ServiceLayer.DependencyInjection.AddApplicationServices (mappings live there)
+	// DbContext registration moved to PersistanceLayer.DependencyInjection.AddPersistenceServices
 
 	private static IServiceCollection AddFluentValidationConfig(this IServiceCollection services)
 	{
+		// validators now live in the Shared project next to their request DTOs
 		services
 			.AddFluentValidationAutoValidation()
-			.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
-
-		return services;
-	}
-
-
-	private static IServiceCollection AddDataBaseConfig(this IServiceCollection services, IConfiguration configuration)
-	{
-
-		var constr = configuration.GetConnectionString("DefaultConStr") ??
-			throw new InvalidOperationException("There is no Connection String For The 'DefaultConStr' Key ");
-
-		services.AddDbContext<AppDbContext>(options =>
-		{
-			options.UseSqlServer(constr);
-		});
+			.AddValidatorsFromAssembly(typeof(RequestFiltersValidator).Assembly);
 
 
 		return services;
@@ -214,23 +178,9 @@ public static class DependencyInjection
 	}
 	private static IServiceCollection AddAuthConfig(this IServiceCollection services, IConfiguration configuration)
 	{
-		services.AddSingleton<IJWTProvider, JWTProvider>();
-
-		services.AddIdentity<ApplicationUser, ApplicationRole>()
-			.AddEntityFrameworkStores<AppDbContext>()
-			.AddDefaultTokenProviders();
-
-
-		services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
-		services.AddTransient<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
-
-
-		// Configurations 
-		//	services.Configure<JWTOptions>(configuration.GetSection(JWTOptions.SectionName));
-		services.AddOptions<JWTOptions>()
-				.BindConfiguration(JWTOptions.SectionName)
-				.ValidateDataAnnotations()
-				.ValidateOnStart();
+		// IJWTProvider + JWTOptions binding    -> ServiceLayer.AddApplicationServices
+		// AddIdentity + EF stores              -> PersistanceLayer.AddPersistenceServices
+		// permission handler/policy provider   -> PresentationLayer.AddPresentationServices
 
 		var jwtSettings = configuration.GetSection(JWTOptions.SectionName).Get<JWTOptions>();
 

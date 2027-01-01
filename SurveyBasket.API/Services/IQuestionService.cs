@@ -1,7 +1,7 @@
-﻿using SurveyBasket.API.Contracts.Common;
-using SurveyBasket.API.Contracts.Questions;
+﻿using Shared.Contracts.Common;
+using Shared.Contracts.Questions;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceAbstractionLayer;
 
 public interface IQuestionService
 {

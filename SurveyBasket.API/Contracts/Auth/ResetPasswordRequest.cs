@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Auth;
+﻿namespace Shared.Contracts.Auth;
 
 public record ResetPasswordRequest(
 	string Email,

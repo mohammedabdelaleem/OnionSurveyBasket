@@ -1,13 +1,13 @@
 ﻿using Microsoft.Extensions.Caching.Hybrid;
-using SurveyBasket.API.Contracts.Common;
-using SurveyBasket.API.Contracts.Questions;
+using Shared.Contracts.Common;
+using Shared.Contracts.Questions;
 using System.Linq.Dynamic.Core;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
-public class QuestionService(AppDbContext context, HybridCache hybridCache, ILogger<QuestionService> logger) : IQuestionService
+public class QuestionService(IUnitOfWork unitOfWork, HybridCache hybridCache, ILogger<QuestionService> logger) : IQuestionService
 {
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 	private readonly HybridCache _hybridCache = hybridCache;
 	private readonly ILogger<QuestionService> _logger = logger;
 	private readonly string _chachePrefix = "availableQuestions";
@@ -15,7 +15,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 	public async Task<Result<PaginationList<QuestionResponse>>> GetAllAsync(int pollId, RequestFilters filters, CancellationToken cancellationToken)
 	{
 
-		var pollIsExists = await _context.Polls.AnyAsync(p => p.Id == pollId, cancellationToken);
+		var pollIsExists = await _unitOfWork.GetRepository<Poll>().Query().AnyAsync(p => p.Id == pollId, cancellationToken);
 
 		if (!pollIsExists)
 			return Result.Failure<PaginationList<QuestionResponse>>(PollErrors.PollNotFound);
@@ -24,7 +24,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 		#region EF Tricks
 
 		//// get all columns 
-		//var questionsAtPollTarget = await _context.Questions
+		//var questionsAtPollTarget = await _unitOfWork.GetRepository<Question>().Query()
 		//	.Include(q => q.Answers)
 		//	.Where(q => q.PollId == pollId)
 		//	.AsNoTracking()
@@ -32,7 +32,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 
 
 		//// to select specific columns
-		//var questionsAtPollTarget = await _context.Questions
+		//var questionsAtPollTarget = await _unitOfWork.GetRepository<Question>().Query()
 		//		.Include(q => q.Answers)
 		//		.Where(q => q.PollId == pollId)
 		//		.Select(q => new QuestionResponse( 
@@ -47,7 +47,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 
 
 		//********using mapster projection****************
-		var query = _context.Questions
+		var query = _unitOfWork.GetRepository<Question>().Query()
 				.Where(q => q.PollId == pollId);
 
 
@@ -61,7 +61,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 						.ProjectToType<QuestionResponse>()
 						.AsNoTracking();
 
-		var response = await PaginationList<QuestionResponse>.CreateAsync(source, filters.PageNumber, filters.PageSize, cancellationToken);
+		var response = await PaginationHelper.CreateAsync(source, filters.PageNumber, filters.PageSize, cancellationToken);
 
 		return Result.Success(response);
 
@@ -71,7 +71,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 	public async Task<Result<PaginationList<QuestionResponse>>> GetAvailableAsync(int pollId, string userId, RequestFilters filters, CancellationToken cancellationToken)
 	{
 
-		var pollIsExists = await _context.Polls.AnyAsync(p => p.Id == pollId &&
+		var pollIsExists = await _unitOfWork.GetRepository<Poll>().Query().AnyAsync(p => p.Id == pollId &&
 				p.IsPublished &&
 				DateOnly.FromDateTime(DateTime.UtcNow) >= p.StartsAt &&
 				DateOnly.FromDateTime(DateTime.UtcNow) <= p.EndsAt,
@@ -81,12 +81,12 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 			return Result.Failure<PaginationList<QuestionResponse>>(PollErrors.PollNotFound);
 
 
-		var userIsExists = await _context.Users.AnyAsync(u => u.Id == userId, cancellationToken);
+		var userIsExists = await _unitOfWork.GetRepository<ApplicationUser>().Query().AnyAsync(u => u.Id == userId, cancellationToken);
 		if (!userIsExists)
 			return Result.Failure<PaginationList<QuestionResponse>>(UserErrors.UserNotFound);
 
 
-		var isVoted = await _context.Votes.AnyAsync(v => v.PollId == pollId && v.UserId == userId, cancellationToken);
+		var isVoted = await _unitOfWork.GetRepository<Vote>().Query().AnyAsync(v => v.PollId == pollId && v.UserId == userId, cancellationToken);
 		if (isVoted)
 			return Result.Failure<PaginationList<QuestionResponse>>(VoteErrors.DuplicateVote);
 
@@ -100,7 +100,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 			{
 				_logger.LogInformation("Cache miss for key {CacheKey}, querying DATABASEEEEEEEEEEEEEEEEEEEE...", cacheKey);
 
-				var result = await _context.Questions
+				var result = await _unitOfWork.GetRepository<Question>().Query()
 				   .Where(q => q.PollId == pollId && q.IsActive)
 				   .Include(q => q.Answers)
 				   .ProjectToType<QuestionResponse>()
@@ -122,7 +122,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 	public async Task<Result<QuestionResponse>> GetAsync(int pollId, int questionId, CancellationToken cancellationToken)
 	{
 
-		var questionIsExists = await _context.Questions
+		var questionIsExists = await _unitOfWork.GetRepository<Question>().Query()
 			.AnyAsync(q => q.PollId == pollId && q.Id == questionId,
 					cancellationToken);
 
@@ -130,7 +130,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 			return Result.Failure<QuestionResponse>(QuestionErrors.QuestionNotFound);
 
 
-		var questionResponse = await _context.Questions
+		var questionResponse = await _unitOfWork.GetRepository<Question>().Query()
 			.Include(q => q.Answers)
 			.Where(q => q.PollId == pollId)
 			.ProjectToType<QuestionResponse>()
@@ -143,13 +143,13 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 	// this question follows any poll 
 	public async Task<Result<QuestionResponse>> AddAsync(int pollId, QuestionRequest request, CancellationToken cancellationToken)
 	{
-		var pollIsExists = await _context.Polls.AnyAsync(p => p.Id == pollId, cancellationToken);
+		var pollIsExists = await _unitOfWork.GetRepository<Poll>().Query().AnyAsync(p => p.Id == pollId, cancellationToken);
 
 		if (!pollIsExists)
 			return Result.Failure<QuestionResponse>(PollErrors.PollNotFound);
 
 
-		var isQuestionFoundWithTheSamePoll = await _context.Questions.AnyAsync(q => q.Content == request.Content
+		var isQuestionFoundWithTheSamePoll = await _unitOfWork.GetRepository<Question>().Query().AnyAsync(q => q.Content == request.Content
 						&& q.PollId == pollId, cancellationToken);
 
 		if (isQuestionFoundWithTheSamePoll)
@@ -165,8 +165,8 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 
 		//request.Answers.ForEach(answer =>{question.Answers.Add(new Answer { Content = answer });});
 
-		await _context.AddAsync(question, cancellationToken);
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.GetRepository<Question>().AddAsync(question, cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		await _hybridCache.RemoveAsync($"{_chachePrefix}-{pollId}", cancellationToken);
 
@@ -176,7 +176,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 
 	public async Task<Result> UpdateAsync(int pollId, int questionId, QuestionRequest request, CancellationToken cancellationToken)
 	{
-		var questionIsExists = await _context.Questions.AnyAsync(
+		var questionIsExists = await _unitOfWork.GetRepository<Question>().Query().AnyAsync(
 			q => q.PollId == pollId &&
 			q.Content == request.Content &&
 			q.Id != questionId, // send the same question with another answers || send the same question with the same answers
@@ -187,7 +187,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 			return Result.Failure(QuestionErrors.DuplicateContent);
 
 
-		var questionInDB = await _context.Questions
+		var questionInDB = await _unitOfWork.GetRepository<Question>().Query()
 			.Include(q => q.Answers)
 			.SingleOrDefaultAsync(
 				q => q.PollId == pollId && q.Id == questionId,
@@ -215,7 +215,7 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 				answer.IsActive = request.Answers.Contains(answer.Content));
 
 
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		await _hybridCache.RemoveAsync($"{_chachePrefix}-{pollId}", cancellationToken);
 
@@ -225,13 +225,13 @@ public class QuestionService(AppDbContext context, HybridCache hybridCache, ILog
 
 	public async Task<Result> ToggleStatusAsync(int pollId, int questionId, CancellationToken cancellationToken)
 	{
-		var qusetionInDB = await _context.Questions.SingleOrDefaultAsync(q => q.PollId == pollId && q.Id == questionId, cancellationToken);
+		var qusetionInDB = await _unitOfWork.GetRepository<Question>().Query().SingleOrDefaultAsync(q => q.PollId == pollId && q.Id == questionId, cancellationToken);
 
 		if (qusetionInDB is null)
 			return Result.Failure(QuestionErrors.QuestionNotFound);
 
 		qusetionInDB.IsActive = !qusetionInDB.IsActive;
-		await _context.SaveChangesAsync(cancellationToken);
+		await _unitOfWork.SaveChangesAsync(cancellationToken);
 
 		await _hybridCache.RemoveAsync($"{_chachePrefix}-{pollId}", cancellationToken);
 

@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Helpers;
+﻿namespace ServiceLayer.Helpers;
 
 public static class EmailBodyBuilder
 {

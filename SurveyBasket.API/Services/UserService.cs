@@ -1,22 +1,22 @@
-﻿using SurveyBasket.API.Contracts.Users;
+﻿using Shared.Contracts.Users;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
 public class UserService(
 	UserManager<ApplicationUser> userManager,
 	IRoleService roleService,
-	AppDbContext context) : IUserService
+	IUnitOfWork unitOfWork) : IUserService
 {
 	private readonly UserManager<ApplicationUser> _userManager = userManager;
 	private readonly IRoleService _roleService = roleService;
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
 	public async Task<IEnumerable<UserResponse>> GetAllAsync(CancellationToken cancellationToken = default) =>
 		await (
-			from u in _context.Users
-			join ur in _context.UserRoles
+			from u in _unitOfWork.GetRepository<ApplicationUser>().Query()
+			join ur in _unitOfWork.GetRepository<IdentityUserRole<string>>().Query()
 			on u.Id equals ur.UserId
-			join r in _context.Roles
+			join r in _unitOfWork.GetRepository<ApplicationRole>().Query()
 			on ur.RoleId equals r.Id into roles // "Group all the roles for each user into a list, don’t repeat the user for each role."  === This is a group join, which creates a list of roles per user.
 			where !roles.Any(r => r.Name == DefaultRoles.Member)
 			select new // what data you need from tables  
@@ -130,7 +130,7 @@ public class UserService(
 			// current permissions, new permissions , removed permissions [there permission has id 1,2,3,...]
 			// but here no id ++ so we can remove all roles assigned to this user from userRoles then add the new roles comming at request
 
-			await _context.UserRoles
+			await _unitOfWork.GetRepository<IdentityUserRole<string>>().Query()
 				.Where(ur => ur.UserId == id)
 				.ExecuteDeleteAsync(cancellationToken);
 

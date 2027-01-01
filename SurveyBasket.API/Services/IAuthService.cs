@@ -1,6 +1,6 @@
 ﻿
 
-namespace SurveyBasket.API.Services;
+namespace ServiceAbstractionLayer;
 
 public interface IAuthService
 {

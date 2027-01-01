@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Auth;
+﻿namespace Shared.Contracts.Auth;
 
 public record RegisterRequest(
 	string Email, // email is the username in my app , if not append the username

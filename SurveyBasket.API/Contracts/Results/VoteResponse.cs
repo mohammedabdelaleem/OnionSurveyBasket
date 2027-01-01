@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Results;
+﻿namespace Shared.Contracts.Results;
 
 public record VoteResponse(
 	string VoterName,

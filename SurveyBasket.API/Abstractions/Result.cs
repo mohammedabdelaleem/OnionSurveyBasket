@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Abstractions;
+﻿namespace Shared.Abstractions;
 
 public class Result
 {

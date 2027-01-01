@@ -1,8 +1,8 @@
 ﻿
 using Asp.Versioning;
-using SurveyBasket.API.Contracts.Users;
+using Shared.Contracts.Users;
 
-namespace SurveyBasket.API.Controllers;
+namespace PresentationLayer.Controllers;
 
 [Route("me")]
 [ApiController]

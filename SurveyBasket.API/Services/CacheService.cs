@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
 public class CacheService(IDistributedCache distributedCache) : ICacheService
 {

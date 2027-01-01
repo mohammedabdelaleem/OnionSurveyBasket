@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Roles;
+﻿namespace Shared.Contracts.Roles;
 
 public record RoleResponse(
 	string Id,

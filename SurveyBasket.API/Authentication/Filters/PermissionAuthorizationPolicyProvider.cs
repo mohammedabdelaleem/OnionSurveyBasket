@@ -1,5 +1,5 @@
 ﻿
-namespace SurveyBasket.API.Authentication.Filters;
+namespace PresentationLayer.Filters;
 
 public class PermissionAuthorizationPolicyProvider(IOptions<AuthorizationOptions> options)
 	: DefaultAuthorizationPolicyProvider(options)

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace SurveyBasket.API.Authentication;
+namespace ServiceLayer.Authentication;
 
 public class JWTOptions
 {

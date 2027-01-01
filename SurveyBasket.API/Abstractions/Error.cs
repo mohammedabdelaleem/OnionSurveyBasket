@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Abstractions;
+﻿namespace Shared.Abstractions;
 
 public record Error(string Code, string Description, int? StatusCode)
 {

@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Votes;
+﻿namespace Shared.Contracts.Votes;
 
 public class VoteAnswerRequestValidator : AbstractValidator<VoteAnswerRequest>
 {

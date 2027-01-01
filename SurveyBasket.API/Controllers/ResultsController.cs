@@ -2,7 +2,7 @@
 
 using Asp.Versioning;
 
-namespace SurveyBasket.API.Controllers;
+namespace PresentationLayer.Controllers;
 [Route("api/polls/{pollId}/[controller]")]
 [ApiController]
 [HasPermission(Permissions.Results)]

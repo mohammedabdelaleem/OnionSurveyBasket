@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace SurveyBasket.API.Controllers;
+namespace PresentationLayer.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [ApiVersion(1, Deprecated = true)]
@@ -83,7 +83,7 @@ public class PollsController : ControllerBase
 	[ProducesResponseType(StatusCodes.Status200OK)]
 	[ProducesResponseType(StatusCodes.Status404NotFound)]
 	[HasPermission(Permissions.GetPolls)]
-	public async Task<ActionResult<Poll>> Get([FromRoute] int id)
+	public async Task<ActionResult<PollResponse>> Get([FromRoute] int id)
 	{
 		var result = await pollService.GetAsync(id);
 		return (result.IsSuccess) ? Ok(result.Value) :

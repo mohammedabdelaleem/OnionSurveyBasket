@@ -1,7 +1,7 @@
 ﻿using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using SurveyBasket.API.Settings;
+using ServiceLayer.Settings;
 
 namespace SurveyBasket.API.Health;
 

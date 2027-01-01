@@ -1,5 +1,5 @@
 ﻿
-namespace SurveyBasket.API.Contracts.Poll;
+namespace Shared.Contracts.Poll;
 
 public class LoginValidator : AbstractValidator<PollRequest>
 {

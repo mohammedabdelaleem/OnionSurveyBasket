@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Questions;
+﻿namespace Shared.Contracts.Questions;
 
 public record QuestionRequest(
 	string Content,

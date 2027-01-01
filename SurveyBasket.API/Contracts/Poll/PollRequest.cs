@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Poll;
+﻿namespace Shared.Contracts.Poll;
 
 public record PollRequest(
 	string Title,

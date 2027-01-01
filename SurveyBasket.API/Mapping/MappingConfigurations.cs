@@ -1,10 +1,10 @@
 ﻿
 
-using SurveyBasket.API.Contracts.Abswers;
-using SurveyBasket.API.Contracts.Questions;
-using SurveyBasket.API.Contracts.Users;
+using Shared.Contracts.Answers;
+using Shared.Contracts.Questions;
+using Shared.Contracts.Users;
 
-namespace SurveyBasket.API.Mapping;
+namespace ServiceLayer.Mapping;
 
 public class MappingConfigurations : IRegister
 {

@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Authentication.Filters;
+﻿namespace PresentationLayer.Filters;
 
 public class PermissionAuthorizationHandler(ILogger<PermissionAuthorizationHandler> logger) : AuthorizationHandler<PermissionRequirement>
 {

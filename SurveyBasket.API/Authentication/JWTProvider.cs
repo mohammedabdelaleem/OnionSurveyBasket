@@ -5,7 +5,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 
-namespace SurveyBasket.API.Authentication;
+namespace ServiceLayer.Authentication;
 
 public class JWTProvider(IOptions<JWTOptions> jwtOptions) : IJWTProvider
 {

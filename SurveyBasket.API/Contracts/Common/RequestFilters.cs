@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Common;
+﻿namespace Shared.Contracts.Common;
 
 public record RequestFilters
 {

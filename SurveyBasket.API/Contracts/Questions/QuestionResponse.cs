@@ -1,6 +1,6 @@
-﻿using SurveyBasket.API.Contracts.Abswers;
+﻿using Shared.Contracts.Answers;
 
-namespace SurveyBasket.API.Contracts.Questions;
+namespace Shared.Contracts.Questions;
 
 public record QuestionResponse
 	(

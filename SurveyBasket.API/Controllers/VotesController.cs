@@ -1,9 +1,9 @@
 ﻿using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
-using SurveyBasket.API.Contracts.Common;
-using SurveyBasket.API.Contracts.Votes;
+using Shared.Contracts.Common;
+using Shared.Contracts.Votes;
 
-namespace SurveyBasket.API.Controllers;
+namespace PresentationLayer.Controllers;
 
 [Route("api/polls/{pollId}/vote")]
 [ApiController]

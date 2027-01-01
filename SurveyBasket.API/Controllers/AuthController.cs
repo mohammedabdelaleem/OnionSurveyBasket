@@ -2,7 +2,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace SurveyBasket.API.Controllers;
+namespace PresentationLayer.Controllers;
 [Route("[controller]")]
 [ApiController]
 [EnableRateLimiting(RateLimiterInfo.IpAddressPolicy)]

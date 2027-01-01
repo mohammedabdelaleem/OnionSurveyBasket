@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Authentication;
+﻿namespace ServiceLayer.Authentication;
 
 public interface IJWTProvider
 {

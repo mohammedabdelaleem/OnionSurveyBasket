@@ -1,6 +1,6 @@
-﻿using SurveyBasket.API.Contracts.Votes;
+﻿using Shared.Contracts.Votes;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceAbstractionLayer;
 
 public interface IVoteService
 {

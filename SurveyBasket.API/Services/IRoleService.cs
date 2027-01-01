@@ -1,6 +1,6 @@
-﻿using SurveyBasket.API.Contracts.Roles;
+﻿using Shared.Contracts.Roles;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceAbstractionLayer;
 
 public interface IRoleService
 {

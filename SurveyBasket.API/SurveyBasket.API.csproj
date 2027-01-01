@@ -4,10 +4,21 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>0ec3eb84-ecb0-4358-9916-4ae2a6d8006b</UserSecretsId>
+    <UserSecretsId>517563b9-834b-4f52-9edf-7263e162ebfc</UserSecretsId>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
 	  <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Logs\**" />
+    <Compile Remove="Persistance\**" />
+    <Content Remove="Logs\**" />
+    <Content Remove="Persistance\**" />
+    <EmbeddedResource Remove="Logs\**" />
+    <EmbeddedResource Remove="Persistance\**" />
+    <None Remove="Logs\**" />
+    <None Remove="Persistance\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Asp.Versioning.Http" Version="10.2.3" />
@@ -51,7 +62,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Logs\" />
+    <ProjectReference Include="..\PersistanceLayer\PersistanceLayer.csproj" />
+    <ProjectReference Include="..\PresentationLayer\PresentationLayer.csproj" />
   </ItemGroup>
 
 </Project>

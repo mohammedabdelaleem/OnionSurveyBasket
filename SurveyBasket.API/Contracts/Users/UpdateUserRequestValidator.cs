@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Users;
+﻿namespace Shared.Contracts.Users;
 
 public class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
 {

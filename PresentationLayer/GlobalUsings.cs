@@ -1,0 +1,14 @@
+global using Mapster;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;
+global using PresentationLayer.Extensions;
+global using PresentationLayer.Filters;
+global using ServiceAbstractionLayer;
+global using Shared.Abstractions;
+global using Shared.Consts;
+global using Shared.Contracts.Auth;
+global using Shared.Contracts.Poll;
+global using Shared.Extensions;

@@ -1,0 +1,17 @@
+global using DomainLayer.Contracts;
+global using DomainLayer.Models;
+global using Mapster;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;
+global using ServiceAbstractionLayer;
+global using ServiceLayer.Errors;
+global using ServiceLayer.Helpers;
+global using Shared.Abstractions;
+global using Shared.Consts;
+global using Shared.Contracts.Auth;
+global using Shared.Contracts.Poll;
+global using ServiceLayer.Authentication;
+global using ServiceLayer.Settings;

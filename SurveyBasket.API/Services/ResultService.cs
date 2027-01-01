@@ -1,14 +1,14 @@
-﻿using SurveyBasket.API.Contracts.Results;
+﻿using Shared.Contracts.Results;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
-public class ResultService(AppDbContext context) : IResultService
+public class ResultService(IUnitOfWork unitOfWork) : IResultService
 {
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
 	public async Task<Result<PollVotesResponse>> GetPollVotesAsync(int pollId, CancellationToken cancellationToken = default)
 	{
-		var pollVotes = await _context.Polls
+		var pollVotes = await _unitOfWork.GetRepository<Poll>().Query()
 			.Where(p => p.Id == pollId)
 			.Select(p => new PollVotesResponse
 			(
@@ -34,12 +34,12 @@ public class ResultService(AppDbContext context) : IResultService
 
 	public async Task<Result<IEnumerable<VotesPerDayRespnse>>> GetVotesPerDayAsync(int pollId, CancellationToken cancellationToken = default)
 	{
-		var pollIsExists = await _context.Polls.AnyAsync(p => p.Id == pollId, cancellationToken);
+		var pollIsExists = await _unitOfWork.GetRepository<Poll>().Query().AnyAsync(p => p.Id == pollId, cancellationToken);
 		if (!pollIsExists)
 			return Result.Failure<IEnumerable<VotesPerDayRespnse>>(PollErrors.PollNotFound);
 
 
-		var votesPerDay = await _context.Votes
+		var votesPerDay = await _unitOfWork.GetRepository<Vote>().Query()
 			.Where(v => v.PollId == pollId)
 			.GroupBy(v => new { Date = DateOnly.FromDateTime(v.SubmittedOn) })
 			.Select(g => new VotesPerDayRespnse(
@@ -54,12 +54,12 @@ public class ResultService(AppDbContext context) : IResultService
 
 	public async Task<Result<IEnumerable<VotesPerQuestionResponse>>> GetVotesPerQuestionAsync(int pollId, CancellationToken cancellationToken = default)
 	{
-		var pollIsExists = await _context.Polls.AnyAsync(p => p.Id == pollId, cancellationToken);
+		var pollIsExists = await _unitOfWork.GetRepository<Poll>().Query().AnyAsync(p => p.Id == pollId, cancellationToken);
 		if (!pollIsExists)
 			return Result.Failure<IEnumerable<VotesPerQuestionResponse>>(PollErrors.PollNotFound);
 
 
-		var votesPerQuestion = await _context.VoteAnswers
+		var votesPerQuestion = await _unitOfWork.GetRepository<VoteAnswer>().Query()
 				.Where(v => v.Vote.PollId == pollId)
 				.Select(v => new VotesPerQuestionResponse(
 					v.Question.Content,

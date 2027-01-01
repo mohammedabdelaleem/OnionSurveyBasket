@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Abstractions;
+﻿namespace PresentationLayer.Extensions;
 
 public static class ResultExtensions
 {

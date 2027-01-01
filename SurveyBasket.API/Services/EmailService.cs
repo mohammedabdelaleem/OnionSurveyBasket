@@ -4,9 +4,8 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using MimeKit;
-using SurveyBasket.API.Settings;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
 
 /*

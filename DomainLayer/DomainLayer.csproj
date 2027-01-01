@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- IdentityUser / IdentityRole base classes (was Microsoft.AspNetCore.Identity 2.3.15, an ASP.NET Core 2.x package) -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="11.0.1" />
+    <!-- [Owned] attribute on RefreshToken -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="11.0.1" />
+  </ItemGroup>
+
+</Project>

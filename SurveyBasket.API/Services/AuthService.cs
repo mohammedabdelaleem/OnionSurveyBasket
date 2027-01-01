@@ -1,16 +1,14 @@
 ﻿using Hangfire;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
-using SurveyBasket.API.Authentication;
-using SurveyBasket.API.Helpers;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
 public class AuthService(
 	UserManager<ApplicationUser> userManager,
-	AppDbContext context,
+	IUnitOfWork unitOfWork,
 	SignInManager<ApplicationUser> signInManager,
 	IJWTProvider jWTProvider,
 	ILogger<AuthService> logger,
@@ -19,7 +17,7 @@ public class AuthService(
 	) : IAuthService
 {
 	private readonly UserManager<ApplicationUser> _userManager = userManager;
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 	private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
 	private readonly IJWTProvider _jWTProvider = jWTProvider;
 	private readonly ILogger<AuthService> _logger = logger;
@@ -351,8 +349,8 @@ public class AuthService(
 
 		#region permissins using chain linq methods
 
-		//var permissions = await _context.Roles
-		//		.Join(_context.RoleClaims,
+		//var permissions = await _unitOfWork.GetRepository<ApplicationRole>().Query()
+		//		.Join(_unitOfWork.GetRepository<IdentityRoleClaim<string>>().Query(),
 		//			  role=>role.Id,
 		//			  roleClaim => roleClaim.RoleId,
 		//			  (role,roleClaim)=> new {role , roleClaim })
@@ -366,8 +364,8 @@ public class AuthService(
 
 		// query syntax is a good way with join
 		var permissions = await (
-				from r in _context.Roles
-				join rc in _context.RoleClaims
+				from r in _unitOfWork.GetRepository<ApplicationRole>().Query()
+				join rc in _unitOfWork.GetRepository<IdentityRoleClaim<string>>().Query()
 				on r.Id equals rc.RoleId
 				where userRoles.Contains(r.Name!)
 				select rc.ClaimValue!)

@@ -1,4 +1,4 @@
-﻿namespace SurveyBasket.API.Contracts.Abswers;
+﻿namespace Shared.Contracts.Answers;
 
 public record AnswerResponse
 (

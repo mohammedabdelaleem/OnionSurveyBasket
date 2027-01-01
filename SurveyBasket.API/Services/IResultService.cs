@@ -1,6 +1,6 @@
-﻿using SurveyBasket.API.Contracts.Results;
+﻿using Shared.Contracts.Results;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceAbstractionLayer;
 
 public interface IResultService
 {

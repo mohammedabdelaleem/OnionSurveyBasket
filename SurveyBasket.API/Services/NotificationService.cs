@@ -1,16 +1,15 @@
 ﻿
 using Microsoft.AspNetCore.Identity.UI.Services;
-using SurveyBasket.API.Helpers;
 
-namespace SurveyBasket.API.Services;
+namespace ServiceLayer.Services;
 
 public class NotificationService(
-	AppDbContext context,
+	IUnitOfWork unitOfWork,
 	UserManager<ApplicationUser> userManager,
 	IHttpContextAccessor httpContextAccessor,
 	IEmailSender emailSender) : INotificationService
 {
-	private readonly AppDbContext _context = context;
+	private readonly IUnitOfWork _unitOfWork = unitOfWork;
 	private readonly UserManager<ApplicationUser> _userManager = userManager;
 	private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 	private readonly IEmailSender _emailSender = emailSender;
@@ -21,12 +20,12 @@ public class NotificationService(
 
 		if (pollId.HasValue)
 		{
-			var poll = await _context.Polls.SingleOrDefaultAsync(p => p.Id == pollId && p.IsPublished);
+			var poll = await _unitOfWork.GetRepository<Poll>().Query().SingleOrDefaultAsync(p => p.Id == pollId && p.IsPublished);
 			polls = [poll!];
 		}
 		else
 		{
-			polls = await _context.Polls
+			polls = await _unitOfWork.GetRepository<Poll>().Query()
 				.Where(p =>
 					p.IsPublished &&
 					p.StartsAt == DateOnly.FromDateTime(DateTime.UtcNow))
